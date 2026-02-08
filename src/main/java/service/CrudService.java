@@ -13,5 +13,5 @@ public interface CrudService<T,ID> {
     T findById(ID id);
 
     List<T> fundAll();
-    
+
 }

@@ -9,7 +9,7 @@ public class Project extends BaseEntity{
     private String description;
     private List<Task> tasks;
 
-    public Project(long id,String name,String description){
+    public Project(Long id,String name,String description){
         super(id);
         this.name = name;
         this.description = description;
