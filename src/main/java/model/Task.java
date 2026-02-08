@@ -50,7 +50,7 @@ public class Task extends BaseEntity{
     public void setDeadline(LocalDate deadline) {
         this.deadline = deadline;
     }
-    
+
     public String toString(){
         return "Task{" + "id=" + id + ", title='" + title + "\'" + ", status="+status
                 + ", priority=" + priority + ", deadline=" + deadline + "}";
