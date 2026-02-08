@@ -37,6 +37,7 @@ public class Project extends BaseEntity{
     public void removeTask(Task task){
         this.tasks.remove(task);
     }
+
     public String toString(){
         return "Project{" + "id=" + id + ", name='" + name +  "\'"
                 + "description='" + description + "\'" + ", taskCount=" + tasks.size() + "}";

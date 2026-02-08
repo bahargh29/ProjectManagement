@@ -38,6 +38,10 @@ public class ProjectService implements CrudService<Project,Long> {
         return project.orElseThrow(() -> new RuntimeException("Project not found with id:" + id));
     }
 
+    public List<Project> findAll(){
+        return projects;
+    }
+
     //_______________search project by name_______________
 
     public List<Project> searchByName(String name){
