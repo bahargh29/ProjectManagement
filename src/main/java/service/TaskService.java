@@ -1,5 +1,6 @@
 package service;
 
+import exception.TaskNotFoundException;
 import model.Project;
 import model.Task;
 import model.Status;
@@ -51,7 +52,7 @@ public class TaskService implements CrudService<Task,Long> {
         return projectService.findAll().stream()
                 .flatMap(project -> project.getTasks().stream())
                 .filter(task -> Objects.equals(task.getId(),id)).findFirst()
-                .orElseThrow(()-> new RuntimeException("Task not found with id: " + id));
+                .orElseThrow(()-> new TaskNotFoundException("Task not found with id: " + id));
     }
 
     @Override

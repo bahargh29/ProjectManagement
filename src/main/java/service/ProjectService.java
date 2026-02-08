@@ -1,5 +1,6 @@
 package service;
 
+import exception.ProjectNotFoundException;
 import model.Project;
 
 import java.util.ArrayList;
@@ -35,7 +36,7 @@ public class ProjectService implements CrudService<Project,Long> {
 
     public Project findById(Long id){
         Optional<Project> project = projects.stream().filter(p -> p.getId().equals(id)).findFirst();
-        return project.orElseThrow(() -> new RuntimeException("Project not found with id:" + id));
+        return project.orElseThrow(() -> new ProjectNotFoundException("Project not found with id:" + id));
     }
 
     public List<Project> findAll(){
