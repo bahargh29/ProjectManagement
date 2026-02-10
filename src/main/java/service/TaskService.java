@@ -6,6 +6,8 @@ import model.Task;
 import model.Status;
 import model.Priority;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -76,5 +78,44 @@ public class TaskService implements CrudService<Task,Long> {
         return findAll().stream()
                 .filter(task -> task.getPriority() == priority)
                 .collect(Collectors.toList());
+    }
+
+    //____________________sort tasks____________________
+
+    public List<Task> sortTasks(Long projectId, TaskSortField field){
+        Project project = projectService.findById(projectId);
+        List<Task> tasks = new ArrayList<>(project.getTasks());
+
+        switch (field) {
+            case TITLE:
+                tasks.sort(Comparator.comparing(Task::getTitle));
+                break;
+            case DEADLINE:
+                tasks.sort(Comparator.comparing(Task::getDeadline));
+                break;
+            case PRIORITY:
+                tasks.sort(Comparator.comparing(Task::getPriority));
+                break;
+            case STATUS:
+                tasks.sort(Comparator.comparing(Task::getStatus));
+                break;
+        }
+        return tasks;
+    }
+
+    //_______________filter tasks by status_______________
+
+    public List<Task> filterByStatus(Long projectId,Status status){
+        Project project = projectService.findById(projectId);
+
+        return project.getTasks().stream().filter(task -> task.getStatus() == status).toList();
+    }
+
+    //______________filter tasks by priority______________
+
+    public List<Task> filterByPriority(Long projectId,Priority priority){
+        Project project = projectService.findById(projectId);
+
+        return project.getTasks().stream().filter(task -> task.getPriority() == priority).toList();
     }
 }
