@@ -79,7 +79,7 @@ public class TaskService implements CrudService<Task,Long> {
         throw new TaskNotFoundException("Task not found !");
     }
 
-    public Task findByBinary(Long id,Long projectId){
+    public Task findByIdBinary(Long id, Long projectId){
         Project project = projectService.findById(projectId);
         List<Task> tasks = new ArrayList<>(project.getTasks());
         tasks.sort(Comparator.comparing(Task::getId));
@@ -117,6 +117,14 @@ public class TaskService implements CrudService<Task,Long> {
                 .collect(Collectors.toList());
     }
 
+    //_______________search task by title_______________
+
+    public List<Task> searchByTitle(String title) {
+        return findAll().stream()
+                .filter(task -> task.getTitle() == title)
+                .collect(Collectors.toList());
+    }
+
     //____________________sort tasks____________________
 
     public List<Task> sortTasks(Long projectId, TaskSortField field){
@@ -138,6 +146,41 @@ public class TaskService implements CrudService<Task,Long> {
                 break;
         }
         return tasks;
+    }
+
+    public List<Task> bubbleSortByPriority(Long projectId){
+        Project project = projectService.findById(projectId);
+        List<Task> tasks = new ArrayList<>(project.getTasks());
+
+        int n = tasks.size();
+
+        for(int i = 0; i < n-1; i++){
+            for(int j = 0; j < n-i-1; j++){
+                if(tasks.get(j).getPriority().ordinal() > tasks.get(j+1).getPriority().ordinal()){
+                    Task temp = tasks.get(j);
+                    tasks.set(j,tasks.get(j+1));
+                    tasks.set(j+1,temp);
+                }
+            }
+        }
+        return tasks;
+    }
+
+    public List<Task> selectionSortByDeadline(Long projectId){
+        Project project = projectService.findById(projectId);
+        List<Task> tasks = new ArrayList<>(project.getTasks());
+
+        for(int i=0; i < tasks.size()-1; i++){
+            int minIndex = i;
+            for(int j = i+1; j < tasks.size(); j++){
+                if(tasks.get(j).getDeadline().isBefore(tasks.get(minIndex).getDeadline())){
+                    minIndex = j;
+                }
+            }
+            Task temp = tasks.get(i);
+            tasks.set(i,tasks.get(minIndex));
+            tasks.set(minIndex,temp);
+        }
     }
 
     //_______________filter tasks by status_______________
