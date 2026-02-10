@@ -19,6 +19,7 @@ public class TaskService implements CrudService<Task,Long> {
 
     public TaskService(ProjectService projectService){
         this.projectService = projectService;
+        this.currentID = 1L;
     }
 
     @Override
@@ -97,8 +98,8 @@ public class TaskService implements CrudService<Task,Long> {
             } else {
                 right = mid - 1;
             }
-            throw new TaskNotFoundException("Task not found !");
         }
+        throw new TaskNotFoundException("Task not found !");
     }
 
     //_______________search task by status_______________
@@ -121,7 +122,7 @@ public class TaskService implements CrudService<Task,Long> {
 
     public List<Task> searchByTitle(String title) {
         return findAll().stream()
-                .filter(task -> task.getTitle() == title)
+                .filter(task -> task.getTitle().toLowerCase().contains(title.toLowerCase()))
                 .collect(Collectors.toList());
     }
 
@@ -181,6 +182,7 @@ public class TaskService implements CrudService<Task,Long> {
             tasks.set(i,tasks.get(minIndex));
             tasks.set(minIndex,temp);
         }
+        return tasks;
     }
 
     //_______________filter tasks by status_______________
