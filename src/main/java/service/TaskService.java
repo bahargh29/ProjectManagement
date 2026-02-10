@@ -21,6 +21,7 @@ public class TaskService implements CrudService<Task,Long> {
         this.projectService = projectService;
     }
 
+    @Override
     public Task create(Task task){
         throw new UnsupportedOperationException("Use addTaskToProject instead.");
     }
@@ -32,6 +33,7 @@ public class TaskService implements CrudService<Task,Long> {
         return task;
     }
 
+    @Override
     public Task update(Long id,Task updatedTask){
         Task existingTask = findById(id);
 
@@ -50,6 +52,15 @@ public class TaskService implements CrudService<Task,Long> {
         projectService.findAll().forEach(project -> project.getTasks().remove(task));
     }
 
+    @Override
+    public List<Task> findAll() {
+        return projectService.findAll().stream()
+                .flatMap(project -> project.getTasks().stream())
+                .collect(Collectors.toList());
+    }
+
+    //________________search task by id________________
+    @Override
     public Task findById(Long id){
         return projectService.findAll().stream()
                 .flatMap(project -> project.getTasks().stream())
@@ -57,11 +68,37 @@ public class TaskService implements CrudService<Task,Long> {
                 .orElseThrow(()-> new TaskNotFoundException("Task not found with id: " + id));
     }
 
-    @Override
-    public List<Task> findAll() {
-        return projectService.findAll().stream()
-                .flatMap(project -> project.getTasks().stream())
-                .collect(Collectors.toList());
+    public Task findByIdLinear(Long id,Long projectId){
+        Project project = projectService.findById(projectId);
+
+        for (Task task : project.getTasks()){
+            if(task.getId().equals(id)){
+                return task;
+            }
+        }
+        throw new TaskNotFoundException("Task not found !");
+    }
+
+    public Task findByBinary(Long id,Long projectId){
+        Project project = projectService.findById(projectId);
+        List<Task> tasks = new ArrayList<>(project.getTasks());
+        tasks.sort(Comparator.comparing(Task::getId));
+
+        int left = 0;
+        int right = tasks.size()-1;
+
+        while(left <= right){
+            int mid = (left + right)/2;
+            Long midId = tasks.get(mid).getId();
+            if(midId.equals(id)){
+                return tasks.get(mid);
+            } else if(midId < id) {
+                left = mid + 1;
+            } else {
+                right = mid - 1;
+            }
+            throw new TaskNotFoundException("Task not found !");
+        }
     }
 
     //_______________search task by status_______________
