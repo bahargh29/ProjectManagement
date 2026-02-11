@@ -10,9 +10,7 @@ public class Task extends BaseEntity{
     private Priority priority;
     private LocalDate deadline;
 
-    public Task(Long id,String title,String description,
-                Status status,Priority priority,LocalDate deadline){
-        super(id);
+    public Task(String title,String description,Status status,Priority priority,LocalDate deadline){
         this.title = title;
         this.description = description;
         this.status = status;

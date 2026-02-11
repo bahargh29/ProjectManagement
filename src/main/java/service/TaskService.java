@@ -15,11 +15,10 @@ import java.util.stream.Collectors;
 public class TaskService implements CrudService<Task,Long> {
 
     private ProjectService projectService;
-    private Long currentID;
+    private Long currentID = 1L;
 
     public TaskService(ProjectService projectService){
         this.projectService = projectService;
-        this.currentID = 1L;
     }
 
     @Override

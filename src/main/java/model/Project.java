@@ -9,8 +9,7 @@ public class Project extends BaseEntity{
     private String description;
     private List<Task> tasks;
 
-    public Project(Long id,String name,String description){
-        super(id);
+    public Project(String name,String description){
         this.name = name;
         this.description = description;
         this.tasks = new ArrayList<>();
