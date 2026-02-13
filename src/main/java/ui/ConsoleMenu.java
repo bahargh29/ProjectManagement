@@ -24,14 +24,21 @@ public class ConsoleMenu {
 
     public void atart(){
         while (true){
-            System.out.println("\n===== PROJECT MANAGEMENT =====");
-            System.out.println("1.Create Project");
-            System.out.println("2.View All Projects");
-            System.out.println("3.Search Project");
-            System.out.println("4.Sort Projects");
-            System.out.println("0.(Exit)");
+            int choice = -1;
+            while (choice == -1){
+                try{
+                    System.out.println("\n===== PROJECT MANAGEMENT =====");
+                    System.out.println("1.Create Project");
+                    System.out.println("2.View All Projects");
+                    System.out.println("3.Search Project");
+                    System.out.println("4.Sort Projects");
+                    System.out.println("0.(Exit)");
+                    choice = Integer.parseInt(scanner.nextLine());
+                } catch(NumberFormatException e){
+                    System.out.println("Invalid choice! Try again.");
+                }
 
-            int choice = Integer.parseInt(scanner.nextLine());
+            }
 
             switch (choice){
                 case 1 :
@@ -75,9 +82,16 @@ public class ConsoleMenu {
             return;
         }
         projects.forEach(p -> System.out.println(p.getId() + " - " + p.getName()));
-        System.out.println("Enter Project ID to manage (0 to back) : ");
 
-        Long id = Long.parseLong(scanner.nextLine());
+        Long id = null;
+        while (id == null){
+            try{
+                System.out.println("Enter Project ID to manage (0 to back) : ");
+                id = Long.parseLong(scanner.nextLine());
+            } catch(Exception e){
+                System.out.println("Invalid id! Try again.");
+            }
+        }
 
         if(id != 0){
             manageProject(id);
@@ -85,9 +99,17 @@ public class ConsoleMenu {
     }
 
     private void searchProject(){
-        System.out.println("1.Search by name");
-        System.out.println("2.Search by description");
-        int choice = Integer.parseInt(scanner.nextLine());
+
+        int choice = -1;
+        while (choice == -1){
+            try{
+                System.out.println("1.Search by name");
+                System.out.println("2.Search by description");
+                choice = Integer.parseInt(scanner.nextLine());
+            } catch(NumberFormatException e){
+                System.out.println("Invalid choice! Try again.");
+            }
+        }
 
         System.out.println("enter keyword: ");
         String keyword = scanner.nextLine();
@@ -101,15 +123,27 @@ public class ConsoleMenu {
                     default ->
                         List.of();
                 };
-        result.forEach(p -> System.out.println(p.getId() + " - " + p.getName()));
+        if(!result.isEmpty()) {
+            result.forEach(p -> System.out.println(p.getId() + " - " + p.getName()));
+        } else {
+            System.out.println("Not found any projects !");
+        }
     }
 
     private void sortProject(){
-        System.out.println("1.Sort by ID");
-        System.out.println("2.sort by Name");
-        System.out.println("3.sort by Description");
 
-        int choice = Integer.parseInt(scanner.nextLine());
+        int choice = -1;
+        while (choice == -1){
+            try{
+                System.out.println("1.Sort by ID");
+                System.out.println("2.sort by Name");
+                System.out.println("3.sort by Description");
+                choice = Integer.parseInt(scanner.nextLine());
+            } catch(NumberFormatException e){
+                System.out.println("Invalid choice! Try again.");
+            }
+        }
+
         ProjectSortField field;
         List<Project> sorted = projectService.findAll();
         switch (choice){
@@ -148,36 +182,36 @@ public class ConsoleMenu {
                     + " | " + task.getPriority()
                     + " | " + task.getDeadline()));
 
-            System.out.println("\n1. Add Task");
-            System.out.println("2. Update Task");
-            System.out.println("3. Delete Task");
-            System.out.println("4. Search Task");
-            System.out.println("5. Sort Tasks");
-            System.out.println("6. Filter Tasks");
-            System.out.println("7. Show details of a task");
-            System.out.println("0. (Back)");
-
-            int choice = Integer.parseInt(scanner.nextLine());
-            switch (choice){
-                case 1 ->
-                    addTask(projectId);
-                case 2 ->
-                    updateTask(projectId);
-                case 3 ->
-                    deleteTask();
-                case 4 ->
-                    searchTask(projectId);
-                case 5 ->
-                    sortTasks(projectId);
-                case 6 ->
-                    filterTasks(projectId);
-                case 7 ->
-                    detailsTask(projectId);
-                case 0 ->
-                {
-                    return;
+            while (true) {
+                int choice = -1;
+                while (choice == -1) {
+                    try {
+                        System.out.println("\n1. Add Task");
+                        System.out.println("2. Update Task");
+                        System.out.println("3. Delete Task");
+                        System.out.println("4. Search Task");
+                        System.out.println("5. Sort Tasks");
+                        System.out.println("6. Filter Tasks");
+                        System.out.println("7. Show details of a task");
+                        System.out.println("0. (Back)");
+                        choice = Integer.parseInt(scanner.nextLine());
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid choice! Try again.");
+                    }
                 }
-                default -> System.out.println("Invalid choice !");
+                switch (choice) {
+                    case 1 -> addTask(projectId);
+                    case 2 -> updateTask(projectId);
+                    case 3 -> deleteTask();
+                    case 4 -> searchTask(projectId);
+                    case 5 -> sortTasks(projectId);
+                    case 6 -> filterTasks(projectId);
+                    case 7 -> detailsTask(projectId);
+                    case 0 -> {
+                        return;
+                    }
+                    default -> System.out.println("Invalid choice !");
+                }
             }
         }
     }
@@ -189,12 +223,34 @@ public class ConsoleMenu {
         String title = scanner.nextLine();
         System.out.println("Description: ");
         String desc = scanner.nextLine();
-        System.out.println("DeadLine(yyyy-mm-dd): ");
-        LocalDate deadLine = LocalDate.parse(scanner.nextLine());
-        System.out.println("Select Status: ");
-        Status status = Status.valueOf(scanner.nextLine().toUpperCase());
-        System.out.println("Select priority: ");
-        Priority priority =Priority.valueOf(scanner.nextLine().toUpperCase());
+        LocalDate deadLine = null;
+        while (deadLine == null){
+            try{
+                System.out.println("DeadLine(yyyy-mm-dd): ");
+                deadLine = LocalDate.parse(scanner.nextLine());
+            } catch(Exception e){
+                System.out.println("Invalid date format! Try again.");
+            }
+        }
+        Status status = null;
+        while (status == null){
+            try{
+                System.out.println("Select Status(TODO, IN_PROGRESS , DONE): ");
+                status = Status.valueOf(scanner.nextLine().toUpperCase());
+            } catch (Exception e){
+                System.out.println("Invalid status! try again.");
+            }
+        }
+
+        Priority priority = null;
+        while (priority == null){
+            try{
+                System.out.println("Select priority(LOW , MEDIUM , HIGH): ");
+                priority =Priority.valueOf(scanner.nextLine().toUpperCase());
+            } catch (Exception e){
+                System.out.println("Invalid priority! try again.");
+            }
+        }
 
         Task task = new Task(title,desc,status,priority,deadLine);
         taskService.addTaskToProject(projevtId,task);
@@ -203,18 +259,48 @@ public class ConsoleMenu {
     }
 
     private void updateTask(Long projectId){
-        System.out.println("Task ID: ");
-        Long id = Long.parseLong(scanner.nextLine());
+        Long id = null;
+        while (id == null){
+            try{
+                System.out.println("Task ID: ");
+                id = Long.parseLong(scanner.nextLine());
+            }catch (Exception e){
+                System.out.println("Invalid ID! Try again.");
+            }
+        }
         System.out.println("New Title: ");
         String title = scanner.nextLine();
+
         System.out.println("New Description: ");
         String desc = scanner.nextLine();
-        System.out.println(" New DeadLine(yyyy-mm-dd): ");
-        LocalDate deadLine = LocalDate.parse(scanner.nextLine());
-        System.out.println("Select New Status: ");
-        Status status = Status.valueOf(scanner.nextLine().toUpperCase());
-        System.out.println("Select New priority: ");
-        Priority priority =Priority.valueOf(scanner.nextLine().toUpperCase());
+
+        LocalDate deadLine = null;
+        while (deadLine == null){
+            try{
+                System.out.println("New DeadLine(yyyy-mm-dd): ");
+                deadLine = LocalDate.parse(scanner.nextLine());
+            } catch(Exception e){
+                System.out.println("Invalid date format! Try again.");
+            }
+        }
+        Status status = null;
+        while (status == null){
+            try{
+                System.out.println("Select new Status(TODO, IN_PROGRESS , DONE): ");
+                status = Status.valueOf(scanner.nextLine().toUpperCase());
+            } catch (Exception e){
+                System.out.println("Invalid status! try again.");
+            }
+        }
+        Priority priority = null;
+        while (priority == null){
+            try{
+                System.out.println("Select new priority(LOW , MEDIUM , HIGH): ");
+                priority =Priority.valueOf(scanner.nextLine().toUpperCase());
+            } catch (Exception e){
+                System.out.println("Invalid priority! try again.");
+            }
+        }
 
         Task updated = new Task(title,desc,status,priority,deadLine);
         taskService.update(id,updated);
@@ -223,26 +309,52 @@ public class ConsoleMenu {
     private void deleteTask(){
         System.out.println("Task ID: ");
         Long id = Long.parseLong(scanner.nextLine());
-        taskService.delete(id);
-        System.out.println("Task deleted.");
+        Task task = taskService.findById(id);
+        if(task == null) {
+            System.out.println("Not found this task!");
+        }else {
+            taskService.delete(id);
+            System.out.println("Task deleted.");
+        }
     }
 
     private void searchTask(Long projectId){
-        System.out.println("1. search by status");
-        System.out.println("2. search by priority");
-        System.out.println("3. search by title");
+        int choice = -1;
+        while (choice == -1){
+            try{
+                System.out.println("1. search by status");
+                System.out.println("2. search by priority");
+                System.out.println("3. search by title");
 
-        int choice = Integer.parseInt(scanner.nextLine());
+                choice = Integer.parseInt(scanner.nextLine());
+            } catch(NumberFormatException e){
+                System.out.println("Invalid choice! Try again.");
+            }
+        }
         List<Task> result = new ArrayList<>();
         switch (choice){
             case 1 -> {
-                System.out.println("Enter status: ");
-                Status status = Status.valueOf(scanner.nextLine().toUpperCase());
+                Status status = null;
+                while (status == null){
+                    try{
+                        System.out.println("Enter Status(TODO, IN_PROGRESS , DONE): ");
+                        status = Status.valueOf(scanner.nextLine().toUpperCase());
+                    } catch (Exception e){
+                        System.out.println("Invalid status! try again.");
+                    }
+                }
                 result = taskService.searchByStatus(status);
             }
             case 2 -> {
-                System.out.println("Enter priority: ");
-                Priority priority = Priority.valueOf(scanner.nextLine().toUpperCase());
+                Priority priority = null;
+                while (priority == null){
+                    try{
+                        System.out.println("Enter priority(LOW , MEDIUM , HIGH): ");
+                        priority =Priority.valueOf(scanner.nextLine().toUpperCase());
+                    } catch (Exception e){
+                        System.out.println("Invalid priority! try again.");
+                    }
+                }
                 result = taskService.searchByPriority(priority);
             }
             case 3 -> {
@@ -255,15 +367,23 @@ public class ConsoleMenu {
         result.forEach(task -> System.out.println(task.getId() + " | " + task.getTitle()));
     }
     private void sortTasks(Long projectId){
-        System.out.println("1.Sort by Title");
-        System.out.println("2.Sort by Deadline");
-        System.out.println("3.Sort by Priority");
-        System.out.println("4.Sort by Status");
-        System.out.println("5.Bubble sort by Priority");
-        System.out.println("6.Selection sort by Deadline");
+        int choice = -1;
+        while (choice == -1){
+            try{
+                System.out.println("1.Sort by Title");
+                System.out.println("2.Sort by Deadline");
+                System.out.println("3.Sort by Priority");
+                System.out.println("4.Sort by Status");
+                System.out.println("5.Bubble sort by Priority");
+                System.out.println("6.Selection sort by Deadline");
 
-        int choice = Integer.parseInt(scanner.nextLine());
-        List<Task> sorted = new ArrayList<>(projectService.findById(projectId).getTasks());
+                choice = Integer.parseInt(scanner.nextLine());
+            } catch(NumberFormatException e){
+                System.out.println("Invalid choice! Try again.");
+            }
+        }
+
+        List<Task> sorted;
         switch (choice){
             case 1 ->
                     sorted = taskService.sortTasks(projectId, TaskSortField.TITLE);
@@ -284,19 +404,43 @@ public class ConsoleMenu {
     }
 
     private void filterTasks(Long projectId){
-        System.out.println("1.Filter by Status");
-        System.out.println("2.Filter by Priority");
+        int choice = -1;
+        while (choice == -1){
+            try{
+                System.out.println("1.Filter by Status");
+                System.out.println("2.Filter by Priority");
 
-        int choice = Integer.parseInt(scanner.nextLine());
-        List<Task> filtered =  new ArrayList<>(projectService.findById(projectId).getTasks());
+                choice = Integer.parseInt(scanner.nextLine());
+            } catch(NumberFormatException e){
+                System.out.println("Invalid choice! Try again.");
+            }
+        }
+
+        List<Task> filtered ;
         switch (choice){
             case 1 -> {
-                System.out.println("Enter Status: ");
-                filtered = taskService.filterByStatus(projectId,Status.valueOf(scanner.nextLine().toUpperCase()));
+                Status status = null;
+                while (status == null){
+                    try{
+                        System.out.println("Enter Status(TODO, IN_PROGRESS , DONE): ");
+                        status = Status.valueOf(scanner.nextLine().toUpperCase());
+                    } catch (Exception e){
+                        System.out.println("Invalid status! try again.");
+                    }
+                }
+                filtered = taskService.filterByStatus(projectId,status);
             }
             case 2 -> {
-                System.out.println("Enter Priority: ");
-                filtered = taskService.filterByPriority(projectId,Priority.valueOf(scanner.nextLine().toUpperCase()));
+                Priority priority = null;
+                while (priority == null){
+                    try{
+                        System.out.println("Enter priority(LOW , MEDIUM , HIGH): ");
+                        priority =Priority.valueOf(scanner.nextLine().toUpperCase());
+                    } catch (Exception e){
+                        System.out.println("Invalid priority! try again.");
+                    }
+                }
+                filtered = taskService.filterByPriority(projectId,priority);
             }
             default ->
                 filtered = List.of();
@@ -308,12 +452,16 @@ public class ConsoleMenu {
         System.out.println("Enter ID of task to show: ");
         Long id = Long.parseLong(scanner.nextLine());
         Task task = taskService.findById(id);
-        System.out.println("===== TASK DETAILS =====");
-        System.out.println("ID: " + task.getId());
-        System.out.println("Title: " + task.getTitle());
-        System.out.println("Status: " + task.getStatus());
-        System.out.println("Priority: " + task.getPriority());
-        System.out.println("Deadline: " + task.getDeadline());
-        System.out.println("Description: " + task.getDescription());
+        if(task == null) {
+            System.out.println("Not found this task!");
+        } else {
+            System.out.println("===== TASK DETAILS =====");
+            System.out.println("ID: " + task.getId());
+            System.out.println("Title: " + task.getTitle());
+            System.out.println("Status: " + task.getStatus());
+            System.out.println("Priority: " + task.getPriority());
+            System.out.println("Deadline: " + task.getDeadline());
+            System.out.println("Description: " + task.getDescription());
+        }
     }
 }

@@ -1,11 +1,13 @@
 package service;
 
+import exception.InvalidDeadlineException;
 import exception.TaskNotFoundException;
 import model.Project;
 import model.Task;
 import model.Status;
 import model.Priority;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -27,6 +29,9 @@ public class TaskService implements CrudService<Task,Long> {
     }
 
     public Task addTaskToProject(Long projectId,Task task){
+        if(task.getDeadline().isBefore(LocalDate.now())){
+            throw new InvalidDeadlineException("Deadline cannot be in the past!");
+        }
         Project project = projectService.findById(projectId);
         task.setId(currentID++);
         project.addTask(task);
@@ -35,6 +40,10 @@ public class TaskService implements CrudService<Task,Long> {
 
     @Override
     public Task update(Long id,Task updatedTask){
+        if(updatedTask.getDeadline().isBefore(LocalDate.now())){
+            throw new InvalidDeadlineException("Deadline cannot be in the past!");
+        }
+
         Task existingTask = findById(id);
 
         existingTask.setTitle(updatedTask.getTitle());
