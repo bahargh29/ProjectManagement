@@ -11,6 +11,6 @@ public class Main {
         TaskService taskService = new TaskService(projectService);
 
         ConsoleMenu menu = new ConsoleMenu(projectService,taskService);
-        menu.atart();
+        menu.start();
     }
 }
