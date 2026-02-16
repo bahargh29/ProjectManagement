@@ -1,5 +1,8 @@
 package ui;
 
+import exception.InvalidDeadlineException;
+import exception.ProjectNotFoundException;
+import exception.TaskNotFoundException;
 import model.*;
 import service.ProjectService;
 import service.ProjectSortField;
@@ -177,8 +180,13 @@ public class ConsoleMenu {
 
     private void manageProject(Long projectId){
         while (true){
-            Project project = projectService.findById(projectId);
-
+            Project project;
+            try {
+                project = projectService.findById(projectId);
+            }catch (ProjectNotFoundException e){
+                System.out.println(e.getMessage());
+                return;
+            }
             System.out.println("\n===== PROJECT DETAILS =====");
             System.out.println("Name: " + project.getName());
             System.out.println("Description: " + project.getDescription());
@@ -267,19 +275,24 @@ public class ConsoleMenu {
                 System.out.println("Invalid priority! try again.");
             }
         }
-
-        Task task = new Task(title,desc,status,priority,deadLine);
-        taskService.addTaskToProject(projectId,task);
-
-        System.out.println("Task added successfully");
+        Task task = new Task(title, desc, status, priority, deadLine);
+        try {
+            taskService.addTaskToProject(projectId, task);
+            System.out.println("Task added successfully");
+        }catch (InvalidDeadlineException e){
+            System.out.println(e.getMessage());
+        }
     }
 
     private void updateTask(Long projectId){
         Long id = null;
         while (id == null){
-            try{
+            try {
                 System.out.println("Task ID: ");
-                id = Long.parseLong(scanner.nextLine().replaceAll("\\s" , ""));
+                id = Long.parseLong(scanner.nextLine().replaceAll("\\s", ""));
+                taskService.findById(id);
+            }catch (TaskNotFoundException e){
+                System.out.println(e.getMessage());
             }catch (Exception e){
                 System.out.println("Invalid ID! Try again.");
             }
@@ -327,18 +340,28 @@ public class ConsoleMenu {
         }
 
         Task updated = new Task(title,desc,status,priority,deadLine);
-        taskService.update(id,updated);
+        try {
+            taskService.update(id,updated);
+        }catch (InvalidDeadlineException e){
+            System.out.println(e.getMessage());
+        }
+
     }
 
     private void deleteTask(){
-        System.out.println("Task ID: ");
-        Long id = Long.parseLong(scanner.nextLine().replaceAll("\\s" , ""));
-        Task task = taskService.findById(id);
-        if(task == null) {
-            System.out.println("Not found this task!");
-        }else {
+        Long id;
+        try{
+            System.out.println("Task ID: ");
+            id = Long.parseLong(scanner.nextLine().replaceAll("\\s" , ""));
+        }catch (Exception e){
+            System.out.println(e.getMessage());
+            return;
+        }
+        try {
             taskService.delete(id);
             System.out.println("Task deleted.");
+        }catch (TaskNotFoundException e){
+            System.out.println(e.getMessage());
         }
     }
 
@@ -481,12 +504,18 @@ public class ConsoleMenu {
     }
 
     private void detailsTask(Long projectId){
-        System.out.println("Enter ID of task to show: ");
-        Long id = Long.parseLong(scanner.nextLine().replaceAll("\\s" , ""));
-        Task task = taskService.findById(id);
-        if(task == null) {
-            System.out.println("Not found this task!");
-        } else {
+        Task task;
+        try {
+            System.out.println("Enter ID of task to show: ");
+            Long id = Long.parseLong(scanner.nextLine().replaceAll("\\s", ""));
+            task = taskService.findById(id);
+        }catch (TaskNotFoundException e){
+            System.out.println(e.getMessage());
+            return;
+        }catch (Exception e){
+            System.out.println("Invalid TD!");
+            return;
+        }
             System.out.println("===== TASK DETAILS =====");
             System.out.println("ID: " + task.getId());
             System.out.println("Title: " + task.getTitle());
@@ -494,6 +523,6 @@ public class ConsoleMenu {
             System.out.println("Priority: " + task.getPriority());
             System.out.println("Deadline: " + task.getDeadline());
             System.out.println("Description: " + task.getDescription());
-        }
+
     }
 }
